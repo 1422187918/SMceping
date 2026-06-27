@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>性癖倾向测评</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0b1a;--card:#1a1530;--card2:#221b3d;--purple:#8b5cf6;--pink:#ec4899;
+  --blue:#3b82f6;--red:#ef4444;--green:#10b981;--gold:#f59e0b;
+  --text:#e2dff0;--sub:#8b85a3;--border:#2d2645;
+  --radar-label:#aaa3c8;--radar-grid:rgba(139,92,246,.15);--radar-grid-outer:rgba(139,92,246,.4);
+  --radar-axis:rgba(139,92,246,.2);--radar-fill:rgba(139,92,246,.25);--radar-stroke:rgba(139,92,246,.8);
+}
+[data-theme="light"]{
+  --bg:#f5f3ff;--card:#fff;--card2:#f0eaff;--text:#1a1530;--sub:#6b6585;--border:#e0daf0;
+  --radar-label:#555;--radar-grid:rgba(139,92,246,.12);--radar-grid-outer:rgba(139,92,246,.3);
+  --radar-axis:rgba(139,92,246,.15);--radar-fill:rgba(139,92,246,.18);--radar-stroke:rgba(139,92,246,.7);
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;min-height:100vh;transition:background .3s,color .3s;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* 主题切换 */
+.theme-toggle{
+  position:fixed;top:12px;right:12px;z-index:200;
+  background:var(--card);border:1px solid var(--border);border-radius:50%;
+  width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;transition:all .3s;
+}
+.theme-toggle:active{transform:scale(.9)}
+
+/* ====== 开始页 ====== */
+.start-page{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;text-align:center;
+}
+.start-page .logo{font-size:64px;margin-bottom:16px;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.start-page h1{
+  font-size:28px;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.start-page .subtitle{color:var(--sub);font-size:14px;margin-bottom:32px;line-height:1.6}
+.start-page .desc{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:20px;margin-bottom:24px;max-width:500px;text-align:left;font-size:13px;line-height:1.8;
+}
+.start-page .desc strong{color:var(--purple)}
+.start-page .info-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:400px;margin-bottom:32px;
+}
+.start-page .info-item{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 8px;text-align:center;
+}
+.start-page .info-item .num{font-size:24px;font-weight:700;color:var(--purple)}
+.start-page .info-item .label{font-size:12px;color:var(--sub);margin-top:4px}
+.btn-start{
+  background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;border:none;
+  border-radius:25px;padding:14px 48px;font-size:17px;font-weight:600;cursor:pointer;
+  transition:all .3s;box-shadow:0 4px 20px rgba(139,92,246,.4);
+}
+.btn-start:active{transform:scale(.95)}
+
+/* ====== 答题页 ====== */
+.quiz-page{display:none;min-height:100vh;padding:16px;max-width:640px;margin:0 auto}
+.progress-bar{
+  position:sticky;top:0;z-index:100;background:var(--bg);padding:12px 0;margin-bottom:16px;
+}
+.progress-track{
+  height:6px;background:var(--card);border-radius:3px;overflow:hidden;border:1px solid var(--border);
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));
+  border-radius:3px;transition:width .4s ease;width:0%;
+}
+.progress-text{
+  display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px;
+}
+
+/* 章节分隔 */
+.section-divider{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:16px;
+  padding:28px 20px;margin-bottom:16px;text-align:center;animation:slideIn .4s ease;
+}
+.section-divider .sd-icon{font-size:48px;margin-bottom:8px}
+.section-divider .sd-title{font-size:20px;font-weight:700;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-divider .sd-desc{font-size:13px;color:var(--sub);line-height:1.5}
+.section-divider .sd-count{font-size:12px;color:var(--purple);margin-top:8px}
+
+.question-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:24px 20px;margin-bottom:16px;animation:slideIn .4s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.question-card .q-tag{
+  display:inline-block;background:var(--card2);color:var(--purple);
+  font-size:11px;padding:3px 10px;border-radius:10px;margin-bottom:12px;
+  border:1px solid var(--border);
+}
+.question-card .q-text{font-size:16px;line-height:1.6;margin-bottom:20px;font-weight:500}
+.question-card .q-scene{
+  font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.5;font-style:italic;
+}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{
+  background:var(--card2);border:1.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;font-size:14px;color:var(--text);cursor:pointer;
+  transition:all .25s;text-align:left;display:flex;align-items:center;gap:10px;
+}
+.option-btn:active{transform:scale(.98)}
+.option-btn.selected{
+  border-color:var(--purple);background:rgba(139,92,246,.15);
+  transform:translateX(4px);
+}
+.option-btn .opt-icon{
+  width:28px;height:28px;border-radius:50%;background:var(--card);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;
+  border:1.5px solid var(--border);transition:all .25s;
+}
+.option-btn.selected .opt-icon{
+  background:var(--purple);border-color:var(--purple);color:#fff;
+  transform:scale(1.1);
+}
+.option-btn .opt-text{flex:1}
+.option-btn .opt-score{font-size:11px;color:var(--sub);margin-left:auto;opacity:0;transition:opacity .25s}
+.option-btn.selected .opt-score{opacity:.7}
+
+.quiz-nav{
+  display:flex;gap:10px;margin-top:8px;
+}
+.quiz-nav button{
+  flex:1;padding:12px;border-radius:10px;font-size:14px;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--card);color:var(--text);transition:all .25s;
+}
+.quiz-nav button:active{transform:scale(.98)}
+.quiz-nav .btn-prev{flex:0 0 80px}
+.quiz-nav .btn-next{
+  background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;border:none;font-weight:600;
+}
+.quiz-nav .btn-next:disabled{opacity:.4;cursor:not-allowed}
+
+/* 自动跳题提示 */
+.auto-next-hint{
+  text-align:center;font-size:12px;color:var(--sub);margin-top:10px;
+  opacity:0;transition:opacity .3s;
+}
+.auto-next-hint.show{opacity:1}
+
+/* ====== 结果页 ====== */
+.result-page{display:none;min-height:100vh;padding:16px;max-width:640px;margin:0 auto}
+.result-header{
+  text-align:center;padding:24px 0 16px;
+}
+.result-header .avatar{font-size:72px;margin-bottom:8px;animation:bounce 1.5s ease}
+.result-header h2{
+  font-size:24px;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.result-header .type-desc{color:var(--sub);font-size:13px;line-height:1.5;padding:0 20px}
+
+/* 雷达图 */
+.radar-section{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.radar-section h3{font-size:15px;margin-bottom:12px;text-align:center}
+#radarCanvas{width:100%;max-width:320px;height:320px;margin:0 auto;display:block}
+
+/* S/M 滑块 */
+.sm-section{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.sm-section h3{font-size:15px;margin-bottom:16px;text-align:center}
+.sm-bar-container{position:relative;margin:20px 8px 8px}
+.sm-bar{
+  height:12px;border-radius:6px;
+  background:linear-gradient(90deg,var(--blue) 0%,var(--blue) 50%,var(--red) 50%,var(--red) 100%);
+}
+.sm-indicator{
+  position:absolute;top:-6px;width:4px;height:24px;background:var(--text);
+  border-radius:2px;transition:left .8s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 8px rgba(255,255,255,.5);transform:translateX(-50%);
+}
+.sm-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:8px;padding:0 4px}
+.sm-labels .s-label{color:var(--blue)}
+.sm-labels .m-label{color:var(--red)}
+.sm-percent{text-align:center;font-size:13px;color:var(--sub);margin-top:8px}
+.sm-percent strong{color:var(--text);font-size:16px}
+
+/* 维度条 + 解读 */
+.dimensions{margin-bottom:16px}
+.dim-item{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:10px;
+}
+.dim-item .dim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dim-item .dim-name{font-size:14px;font-weight:500}
+.dim-item .dim-value{font-size:13px;color:var(--purple);font-weight:600}
+.dim-bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.dim-fill{height:100%;border-radius:3px;transition:width 1s ease;width:0%}
+.dim-fill.dim-high{background:linear-gradient(90deg,var(--purple),var(--pink))}
+.dim-fill.dim-mid{background:linear-gradient(90deg,var(--blue),var(--purple))}
+.dim-fill.dim-low{background:linear-gradient(90deg,var(--green),var(--blue))}
+.dim-desc{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5}
+
+/* 小人展示 */
+.character-section{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;margin-bottom:16px;text-align:center;
+}
+.character-section h3{font-size:15px;margin-bottom:12px}
+.character-display{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px;
+  min-height:120px;padding:16px 0;
+}
+.char-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  animation:floatUp .6s ease;
+  background:var(--card2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;min-width:64px;
+}
+@keyframes floatUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.char-item .char-emoji{font-size:36px}
+.char-item .char-label{font-size:11px;color:var(--sub)}
+.char-item.active{
+  border-color:var(--purple);
+  box-shadow:0 0 12px rgba(139,92,246,.2);
+}
+.char-item.active .char-emoji{filter:drop-shadow(0 0 6px var(--purple))}
+
+/* 标签云 */
+.tags-section{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.tags-section h3{font-size:15px;margin-bottom:12px}
+.tags-cloud{display:flex;flex-wrap:wrap;gap:8px}
+.tag{
+  padding:6px 14px;border-radius:16px;font-size:12px;
+  border:1px solid var(--border);background:var(--card2);
+}
+.tag.tag-hot{border-color:var(--pink);color:var(--pink);background:rgba(236,72,153,.1)}
+.tag.tag-warm{border-color:var(--purple);color:var(--purple);background:rgba(139,92,246,.1)}
+.tag.tag-mild{border-color:var(--blue);color:var(--blue);background:rgba(59,130,246,.1)}
+
+/* 段位卡片 */
+.rank-card{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;
+}
+.rank-card .rank-badge{font-size:48px;margin-bottom:8px}
+.rank-card .rank-name{font-size:18px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.rank-card .rank-desc{font-size:12px;color:var(--sub);line-height:1.5}
+
+/* 详细解读 */
+.detail-section{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:20px;margin-bottom:16px;
+}
+.detail-section h3{font-size:15px;margin-bottom:12px}
+.detail-section .detail-item{
+  margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);
+}
+.detail-section .detail-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.detail-section .detail-title{font-size:14px;font-weight:600;color:var(--purple);margin-bottom:4px}
+.detail-section .detail-text{font-size:13px;color:var(--sub);line-height:1.6}
+
+/* 操作按钮 */
+.result-actions{display:flex;gap:10px;margin-bottom:24px}
+.result-actions button{
+  flex:1;padding:14px;border-radius:12px;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;transition:all .25s;
+}
+.result-actions button:active{transform:scale(.98)}
+.btn-retry{background:var(--card);border:1.5px solid var(--border);color:var(--text)}
+.btn-share{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff}
+
+/* 底部 */
+.footer{text-align:center;padding:16px;font-size:11px;color:var(--sub);line-height:1.6}
+
+/* 移动端适配 */
+@media(max-width:480px){
+  .start-page h1{font-size:22px}
+  .start-page .info-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .question-card{padding:18px 14px}
+  .question-card .q-text{font-size:15px}
+  .option-btn{padding:12px 14px;font-size:13px}
+  .quiz-nav .btn-prev{flex:0 0 64px}
+  #radarCanvas{max-width:280px;height:280px}
+  .char-item .char-emoji{font-size:30px}
+  .char-item{min-width:56px;padding:8px 10px}
+}
+
+/* 隐藏 */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</div>
+
+<!-- ====== 开始页 ====== -->
+<div class="start-page" id="startPage">
+  <div class="logo">🔮</div>
+  <h1>性癖倾向测评</h1>
+  <div class="subtitle">探索内心深处的秘密花园</div>
+  <div class="desc">
+    本测评通过 <strong>50 道情境题</strong>，从多个维度分析你的性癖倾向。<br>
+    题目涵盖 <strong>S/M 倾向、露出、多人、场景刺激</strong> 等维度。<br>
+    请根据 <strong>真实感受</strong> 作答，结果将生成可视化分析报告。<br><br>
+    ⚠️ 本测评仅供娱乐参考，请确保已满 18 岁。
+  </div>
+  <div class="info-grid">
+    <div class="info-item"><div class="num">50</div><div class="label">道情境题</div></div>
+    <div class="info-item"><div class="num">8</div><div class="label">个维度</div></div>
+    <div class="info-item"><div class="num">∞</div><div class="label">种可能</div></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">开始测评 →</button>
+</div>
+
+<!-- ====== 答题页 ====== -->
+<div class="quiz-page" id="quizPage">
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text">
+      <span id="progressNow">1 / 50</span>
+      <span id="progressCat">分类</span>
+    </div>
+  </div>
+  <div id="questionContainer"></div>
+  <div class="quiz-nav">
+    <button class="btn-prev" id="btnPrev" onclick="prevQuestion()">← 上一题</button>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">下一题 →</button>
+  </div>
+  <div class="auto-next-hint" id="autoNextHint">⏳ 自动跳转...</div>
+</div>
+
+<!-- ====== 结果页 ====== -->
+<div class="result-page" id="resultPage">
+  <div class="result-header">
+    <div class="avatar" id="resultAvatar">🦊</div>
+    <h2 id="resultTitle">分析中...</h2>
+    <div class="type-desc" id="resultDesc"></div>
+  </div>
+
+  <div class="sm-section">
+    <h3>🎯 S / M 倾向</h3>
+    <div class="sm-bar-container">
+      <div class="sm-bar"></div>
+      <div class="sm-indicator" id="smIndicator" style="left:50%"></div>
+    </div>
+    <div class="sm-labels">
+      <span class="s-label">🔵 S (支配)</span>
+      <span class="m-label">M (臣服) 🔴</span>
+    </div>
+    <div class="sm-percent" id="smPercent"></div>
+  </div>
+
+  <div class="radar-section">
+    <h3>🌟 八维倾向雷达图</h3>
+    <canvas id="radarCanvas" width="320" height="320"></canvas>
+  </div>
+
+  <div class="dimensions" id="dimensions"></div>
+
+  <div class="character-section">
+    <h3>🎭 你的属性小人</h3>
+    <div class="character-display" id="characterDisplay"></div>
+  </div>
+
+  <div class="rank-card">
+    <div class="rank-badge" id="rankBadge">👑</div>
+    <div class="rank-name" id="rankName">段位</div>
+    <div class="rank-desc" id="rankDesc"></div>
+  </div>
+
+  <div class="detail-section">
+    <h3>📋 维度详细解读</h3>
+    <div id="detailContent"></div>
+  </div>
+
+  <div class="tags-section">
+    <h3>🏷️ 你的标签</h3>
+    <div class="tags-cloud" id="tagsCloud"></div>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn-retry" onclick="location.reload()">🔄 重新测试</button>
+    <button class="btn-share" onclick="shareResult()">📤 分享结果</button>
+  </div>
+
+  <div class="footer">
+    本测评仅供娱乐参考 · 数据仅在本地处理<br>
+    © 性癖倾向测评 2026
+  </div>
+</div>
+
+<script>
+// ====== 主题切换 ======
+let currentTheme='dark';
+function toggleTheme(){
+  currentTheme=currentTheme==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',currentTheme==='light'?'light':'');
+  document.getElementById('themeToggle').textContent=currentTheme==='dark'?'🌙':'☀️';
+  try{localStorage.setItem('quiz-theme',currentTheme)}catch(e){}
+  // 如果结果页已显示，重绘雷达图
+  if(document.getElementById('resultPage').style.display==='block'){
+    const res=calcResults();drawRadar(res.pct);
+  }
+}
+try{const s=localStorage.getItem('quiz-theme');if(s==='light'){currentTheme='light';document.documentElement.setAttribute('data-theme','light');document.getElementById('themeToggle').textContent='☀️'}}catch(e){}
+
+// ====== 维度定义 ======
+const DIMS = ['S','M','露出','多人','场景','触觉','视觉','想象'];
+const DIM_COLORS = {
+  'S':'#ef4444','M':'#3b82f6','露出':'#f59e0b','多人':'#ec4899',
+  '场景':'#8b5cf6','触觉':'#10b981','视觉':'#06b6d4','想象':'#a855f7'
+};
+
+// 维度解读文案
+const DIM_INTERPRETATIONS = {
+  'S':{
+    high:'你在支配中如鱼得水，享受掌控全局的快感。对方服从你的指令时，你获得最大的满足。',
+    mid:'你有适度的掌控欲，在合适的人面前愿意接过主导权，但不执着于此。',
+    low:'你不太渴望支配他人，更倾向于平等互动或被动接受。'
+  },
+  'M':{
+    high:'你在臣服中找到自由，被掌控时反而感到安心。把决定权交出去是你最放松的状态。',
+    mid:'你能接受被引导，但并非完全被动，有自己的底线和主张。',
+    low:'你不太享受被支配的感觉，更喜欢自己掌控节奏。'
+  },
+  '露出':{
+    high:'半公开场景的紧张感是你的强效催化剂。被发现的 risk 让体验翻倍刺激。',
+    mid:'你对特定场景的刺激有兴趣，但需要足够的安全感作为前提。',
+    low:'你更偏好私密空间，外部环境会让你紧张而非兴奋。'
+  },
+  '多人':{
+    high:'多人的目光和参与让你能量倍增。群体的暧昧氛围是你最享受的场景。',
+    mid:'你对多人场景抱有好奇，但需要高度信任的关系才能迈出这一步。',
+    low:'你偏好一对一的亲密关系，多人参与让你不适。'
+  },
+  '场景':{
+    high:'场景的禁忌感是你最大的催化剂。越是不寻常的地点，越能激发你的热情。',
+    mid:'你对新颖场景有兴趣，但场景本身不是核心驱动，更看重氛围。',
+    low:'场景对你影响不大，你在哪里都能投入，也更偏好熟悉的环境。'
+  },
+  '触觉':{
+    high:'你是典型的触觉驱动型。皮肤接触、温度变化、材质触感都能直接触发你的反应。',
+    mid:'你享受适度的触觉刺激，但它只是整体体验的一部分而非核心。',
+    low:'触觉对你影响有限，你更依赖视觉或心理层面的刺激。'
+  },
+  '视觉':{
+    high:'你是视觉动物。光影、画面、姿态对你的刺激可能超过实际接触。',
+    mid:'视觉对你有一定影响，但需要配合其他维度才能完全投入。',
+    low:'视觉刺激对你作用不大，你更关注意境和感受。'
+  },
+  '想象':{
+    high:'你是脑力选手。文字暗示、心理博弈、期待的过程比结果更让你兴奋。',
+    mid:'你有一定的想象力，但需要实际刺激来配合才能完全投入。',
+    low:'你更活在当下，实际体验比脑补更吸引你。'
+  }
+};
+
+// ====== 题目数据 (50题) ======
+const QUESTIONS = [
+  // S/M 基础 (1-8)
+  {cat:'S/M基础',scene:'当你和伴侣玩闹时，你更喜欢...',q:'掌控全局，让对方听从你的指令',dim:'S',score:2},
+  {cat:'S/M基础',scene:'对方提出一个大胆的想法时，你的反应是',q:'兴奋地接过主导权，设计整个流程',dim:'S',score:2},
+  {cat:'S/M基础',scene:'在亲密关系中，你觉得自己更倾向',q:'被引导、被安排，享受服从的安心感',dim:'M',score:2},
+  {cat:'S/M基础',scene:'当对方用命令的语气对你说话时',q:'会感到心跳加速，隐隐期待',dim:'M',score:2},
+  {cat:'S/M基础',scene:'你更享受哪种感觉？',q:'看到对方因你而失控的成就感',dim:'S',score:3},
+  {cat:'S/M基础',scene:'你更享受哪种感觉？',q:'被完全掌控时释放的轻松感',dim:'M',score:3},
+  {cat:'S/M基础',scene:'想象蒙眼的体验，你更想',q:'给对方蒙眼，掌控TA的感官',dim:'S',score:2},
+  {cat:'S/M基础',scene:'想象蒙眼的体验，你更想',q:'自己被蒙眼，把信任交给对方',dim:'M',score:2},
+
+  // 露出 (9-16)
+  {cat:'露出',scene:'深夜空旷的街道，只有你和伴侣',q:'突然想在此刻亲密，你觉得...',dim:'露出',score:2},
+  {cat:'露出',scene:'试衣间的镜子前',q:'伴侣靠近你耳语，你的心跳...',dim:'露出',score:2},
+  {cat:'露出',scene:'楼道里传来脚步声',q:'此刻的紧张感让你觉得...',dim:'露出',score:3},
+  {cat:'露出',scene:'车窗外的城市灯光',q:'在车内亲密的念头让你...',dim:'露出',score:2},
+  {cat:'露出',scene:'电影院最后一排',q:'黑暗中的触碰让你觉得...',dim:'露出',score:2},
+  {cat:'露出',scene:'天台上风吹过头发',q:'在这里被推倒的想法...',dim:'露出',score:3},
+  {cat:'露出',scene:'办公室加班到深夜',q:'桌上亲密的可能性让你...',dim:'露出',score:2},
+  {cat:'露出',scene:'海边无人时脱掉外衣',q:'这个念头让你...',dim:'露出',score:2},
+
+  // 多人 (17-24)
+  {cat:'多人',scene:'伴侣提出想加入第三人时',q:'你的第一反应是好奇而非排斥',dim:'多人',score:2},
+  {cat:'多人',scene:'想象被多个人同时关注的画面',q:'让你感到兴奋而非恐惧',dim:'多人',score:3},
+  {cat:'多人',scene:'派对上暧昧的氛围升温',q:'多人的目光让你...',dim:'多人',score:2},
+  {cat:'多人',scene:'伴侣让你旁观TA和别人',q:'这个场景让你...',dim:'多人',score:3},
+  {cat:'多人',scene:'被几个人轮流照顾的感觉',q:'让你觉得...',dim:'多人',score:2},
+  {cat:'多人',scene:'群体氛围中你更想',q:'成为焦点，被所有人关注',dim:'多人',score:2},
+  {cat:'多人',scene:'想象一场秘密聚会',q:'未知的刺激感让你...',dim:'多人',score:2},
+  {cat:'多人',scene:'同时和两个人互动',q:'这种挑战让你...',dim:'多人',score:3},
+
+  // 场景刺激 (25-32)
+  {cat:'场景刺激',scene:'教室黑板上还留着粉笔字',q:'在这里亲密的禁忌感让你...',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'医院走廊的消毒水味',q:'角色扮演医生病人的念头...',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'电梯门即将关闭时',q:'紧急停止按钮的念头一闪而过',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'泳池更衣室的水汽弥漫',q:'这里的氛围让你...',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'图书馆最角落的书架间',q:'压抑声音的刺激感...',dim:'场景',score:3},
+  {cat:'场景刺激',scene:'帐篷外的篝火噼啪作响',q:'野外亲密的想法...',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'列车卧铺车厢熄灯后',q:'有节奏的晃动让你...',dim:'场景',score:2},
+  {cat:'场景刺激',scene:'酒店落地窗前俯瞰城市',q:'被窗外看到的可能性...',dim:'场景',score:3},
+
+  // 触觉 (33-38)
+  {cat:'触觉',scene:'羽毛划过皮肤的感觉',q:'轻柔的触碰让你...',dim:'触觉',score:2},
+  {cat:'触觉',scene:'冰块滑过背脊的温差',q:'冷热交替的刺激...',dim:'触觉',score:2},
+  {cat:'触觉',scene:'丝绸绑带的束缚感',q:'被轻绑的感觉让你...',dim:'触觉',score:2},
+  {cat:'触觉',scene:'指尖划过敏感区的试探',q:'若即若离的触碰...',dim:'触觉',score:3},
+  {cat:'触觉',scene:'耳后轻咬的酥麻感',q:'这个感觉让你...',dim:'触觉',score:2},
+  {cat:'触觉',scene:'被抱起悬空的失重感',q:'双脚离地的瞬间...',dim:'触觉',score:2},
+
+  // 视觉 (39-44)
+  {cat:'视觉',scene:'伴侣穿你选的衣物展示',q:'视觉上的占有感让你...',dim:'视觉',score:2},
+  {cat:'视觉',scene:'昏暗灯光下的身体曲线',q:'光影的朦胧感...',dim:'视觉',score:2},
+  {cat:'视觉',scene:'镜子里看到你们交织的身影',q:'旁观自己的画面...',dim:'视觉',score:3},
+  {cat:'视觉',scene:'对方眼含泪光仰望你的样子',q:'这个画面...',dim:'视觉',score:2},
+  {cat:'视觉',scene:'烛光映照下的肌肤光泽',q:'温暖的色调让你...',dim:'视觉',score:2},
+  {cat:'视觉',scene:'半遮半掩比完全展露更',q:'让你心动',dim:'视觉',score:2},
+
+  // 想象 (45-50)
+  {cat:'想象',scene:'读完一篇描写细腻的小说',q:'文字带来的想象空间...',dim:'想象',score:2},
+  {cat:'想象',scene:'闭眼听伴侣描述一个场景',q:'脑中自动浮现画面',dim:'想象',score:2},
+  {cat:'想象',scene:'还没开始就先约定暗号',q:'期待过程中的心理博弈...',dim:'想象',score:2},
+  {cat:'想象',scene:'收到一条暗示性的消息',q:'脑补的过程比实际更刺激',dim:'想象',score:3},
+  {cat:'想象',scene:'设想过一个完整的剧本',q:'从开头到结尾都安排好',dim:'想象',score:2},
+  {cat:'想象',scene:'对方说"今晚等你回家"',q:'一整天的期待让你...',dim:'想象',score:3},
+];
+
+// 章节信息（每隔若干题显示一个分隔卡片）
+const SECTIONS = [
+  {after:0, icon:'⚖️', title:'第一篇章 · S/M 基础', desc:'探索你的支配与臣服倾向', count:'第 1-8 题'},
+  {after:8, icon:'🌙', title:'第二篇章 · 露出', desc:'在半公开场景中的心跳体验', count:'第 9-16 题'},
+  {after:16, icon:'👥', title:'第三篇章 · 多人', desc:'群体氛围中的可能性', count:'第 17-24 题'},
+  {after:24, icon:'🏔️', title:'第四篇章 · 场景刺激', desc:'非常规场景的禁忌感', count:'第 25-32 题'},
+  {after:32, icon:'🤚', title:'第五篇章 · 触觉', desc:'皮肤与感官的对话', count:'第 33-38 题'},
+  {after:38, icon:'👁️', title:'第六篇章 · 视觉', desc:'光影与画面的诱惑', count:'第 39-44 题'},
+  {after:44, icon:'🧠', title:'第七篇章 · 想象', desc:'脑力与心理的博弈', count:'第 45-50 题'},
+];
+
+// ====== 选项 ======
+const OPTIONS = [
+  {text:'完全不同意', icon:'🙅', val:0},
+  {text:'有点不同意', icon:'🤔', val:1},
+  {text:'中立', icon:'😐', val:2},
+  {text:'有点同意', icon:'😊', val:3},
+  {text:'完全同意', icon:'🔥', val:4},
+];
+
+// ====== 状态 ======
+let currentIdx = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let autoNextTimer = null;
+
+// ====== 进度保存 ======
+function saveProgress(){
+  try{
+    localStorage.setItem('quiz-progress', JSON.stringify({
+      currentIdx, answers, timestamp: Date.now()
+    }));
+  }catch(e){}
+}
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem('quiz-progress');
+    if(!raw) return null;
+    const data = JSON.parse(raw);
+    // 超过2小时的进度不恢复
+    if(Date.now() - data.timestamp > 2*60*60*1000) return null;
+    return data;
+  }catch(e){return null;}
+}
+
+function clearProgress(){
+  try{localStorage.removeItem('quiz-progress')}catch(e){}
+}
+
+// ====== 开始 ======
+function startQuiz(){
+  document.getElementById('startPage').classList.add('hidden');
+  document.getElementById('quizPage').style.display = 'block';
+  currentIdx = 0;
+  answers.fill(null);
+  clearProgress();
+  renderQuestion();
+}
+
+// ====== 渲染题目 ======
+function renderQuestion(){
+  const q = QUESTIONS[currentIdx];
+  const container = document.getElementById('questionContainer');
+
+  // 检查是否需要显示章节分隔
+  let sectionHtml = '';
+  SECTIONS.forEach(s => {
+    if(s.after === currentIdx){
+      sectionHtml += `<div class="section-divider">
+        <div class="sd-icon">${s.icon}</div>
+        <div class="sd-title">${s.title}</div>
+        <div class="sd-desc">${s.desc}</div>
+        <div class="sd-count">${s.count}</div>
+      </div>`;
+    }
+  });
+
+  let html = sectionHtml + `<div class="question-card">
+    <span class="q-tag">${q.cat}</span>
+    <div class="q-scene">💭 ${q.scene}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">`;
+
+  OPTIONS.forEach((opt,i)=>{
+    const selected = answers[currentIdx] === i ? 'selected' : '';
+    html += `<div class="option-btn ${selected}" onclick="selectOption(${i})">
+      <div class="opt-icon">${opt.icon}</div>
+      <div class="opt-text">${opt.text}</div>
+      <div class="opt-score">✓</div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  container.innerHTML = html;
+
+  // 进度
+  const pct = ((currentIdx + 1) / QUESTIONS.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressNow').textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+  document.getElementById('progressCat').textContent = q.cat;
+
+  // 按钮
+  document.getElementById('btnPrev').style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
+  const btnNext = document.getElementById('btnNext');
+  btnNext.textContent = currentIdx === QUESTIONS.length - 1 ? '查看结果 →' : '下一题 →';
+  btnNext.disabled = answers[currentIdx] === null;
+
+  // 滚动到顶部
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function selectOption(i){
+  answers[currentIdx] = i;
+  // 更新选中状态（不重新渲染整个题目）
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, idx) => {
+    btn.classList.toggle('selected', idx === i);
+  });
+  // 启用下一题按钮
+  document.getElementById('btnNext').disabled = false;
+  // 保存进度
+  saveProgress();
+  // 自动跳转（非最后一题）
+  if(currentIdx < QUESTIONS.length - 1){
+    const hint = document.getElementById('autoNextHint');
+    hint.classList.add('show');
+    clearTimeout(autoNextTimer);
+    autoNextTimer = setTimeout(() => {
+      hint.classList.remove('show');
+      nextQuestion();
+    }, 600);
+  }
+}
+
+function prevQuestion(){
+  clearTimeout(autoNextTimer);
+  document.getElementById('autoNextHint').classList.remove('show');
+  if(currentIdx > 0){ currentIdx--; renderQuestion(); }
+}
+
+function nextQuestion(){
+  clearTimeout(autoNextTimer);
+  document.getElementById('autoNextHint').classList.remove('show');
+  if(answers[currentIdx] === null) return;
+  saveProgress();
+  if(currentIdx < QUESTIONS.length - 1){
+    currentIdx++;
+    renderQuestion();
+  } else {
+    clearProgress();
+    showResult();
+  }
+}
+
+// ====== 计算结果 ======
+function calcResults(){
+  const scores = {};
+  DIMS.forEach(d => scores[d] = 0);
+
+  QUESTIONS.forEach((q, i) => {
+    if(answers[i] !== null){
+      scores[q.dim] += OPTIONS[answers[i]].val * q.score;
+    }
+  });
+
+  const maxScores = {};
+  DIMS.forEach(d => {
+    let max = 0;
+    QUESTIONS.forEach(q => { if(q.dim === d) max += 4 * q.score; });
+    maxScores[d] = max;
+  });
+
+  const pct = {};
+  DIMS.forEach(d => {
+    pct[d] = maxScores[d] > 0 ? Math.round((scores[d] / maxScores[d]) * 100) : 0;
+  });
+
+  const sScore = pct['S'];
+  const mScore = pct['M'];
+  const totalSM = sScore + mScore;
+  const sPercent = totalSM > 0 ? Math.round((sScore / totalSM) * 100) : 50;
+  const mPercent = 100 - sPercent;
+
+  return { scores, pct, maxScores, sPercent, mPercent };
+}
+
+// ====== 显示结果 ======
+function showResult(){
+  document.getElementById('quizPage').style.display = 'none';
+  document.getElementById('resultPage').style.display = 'block';
+  window.scrollTo(0, 0);
+
+  const res = calcResults();
+
+  let type, avatar, desc, badge, rankName, rankDesc;
+  if(res.sPercent >= 70){
+    type = '主导型 S';
+    avatar = '🐺';
+    desc = '天生的掌控者，享受支配的快感。你喜欢设计全局，看着对方因你而失控是最大的成就感。';
+    badge = '👑';
+    rankName = 'S 王者 · 绝对支配';
+    rankDesc = '你在关系中天然占据主导，掌控欲和领导力是你的核心魅力。';
+  } else if(res.sPercent >= 55){
+    type = '偏 S 型';
+    avatar = '🦊';
+    desc = '你倾向掌控但并非强势，喜欢在互动中引导节奏，偶尔也享受被反客为主的惊喜。';
+    badge = '🔥';
+    rankName = 'S 进阶 · 主导偏好';
+    rankDesc = '你偏好主导但留有弹性，能根据伴侣切换角色。';
+  } else if(res.sPercent >= 45){
+    type = 'Switch 双面型';
+    avatar = '🐱';
+    desc = '游走在 S 和 M 之间，享受角色的流动。你能理解支配与臣服两种快感，是真正的双向玩家。';
+    badge = '⚖️';
+    rankName = 'Switch · 可攻可受';
+    rankDesc = '你不固定于某一角色，根据场景和伴侣灵活切换。';
+  } else if(res.sPercent >= 30){
+    type = '偏 M 型';
+    avatar = '🐰';
+    desc = '你更享受被引导的感觉，喜欢把控制权交给信任的人。服从带来的安心感是你的快乐源泉。';
+    badge = '🌙';
+    rankName = 'M 进阶 · 臣服偏好';
+    rankDesc = '你偏好服从但并非完全被动，有自己的边界和期待。';
+  } else {
+    type = '臣服型 M';
+    avatar = '🦌';
+    desc = '天生的服从者，在被掌控中找到最大的释放。把信任完全交给对方，是你最真实的快乐。';
+    badge = '💎';
+    rankName = 'M 王者 · 完全臣服';
+    rankDesc = '你在臣服中找到自由，信任和交付是你的核心力量。';
+  }
+
+  document.getElementById('resultAvatar').textContent = avatar;
+  document.getElementById('resultTitle').textContent = type;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('rankBadge').textContent = badge;
+  document.getElementById('rankName').textContent = rankName;
+  document.getElementById('rankDesc').textContent = rankDesc;
+
+  // S/M 滑块（clamp 2%-98% 防止溢出）
+  const smPos = Math.max(2, Math.min(98, res.mPercent));
+  document.getElementById('smIndicator').style.left = smPos + '%';
+  document.getElementById('smPercent').innerHTML = `S <strong>${res.sPercent}%</strong> · M <strong>${res.mPercent}%</strong>`;
+
+  // 雷达图
+  drawRadar(res.pct);
+
+  // 维度条 + 解读
+  const dimContainer = document.getElementById('dimensions');
+  let dimHtml = '';
+  const sortedDims = DIMS.map(d => ({name:d, val:res.pct[d]})).sort((a,b) => b.val - a.val);
+  sortedDims.forEach(d => {
+    const cls = d.val >= 66 ? 'dim-high' : d.val >= 33 ? 'dim-mid' : 'dim-low';
+    const interp = DIM_INTERPRETATIONS[d.name];
+    const descText = d.val >= 66 ? interp.high : d.val >= 33 ? interp.mid : interp.low;
+    dimHtml += `<div class="dim-item">
+      <div class="dim-header">
+        <span class="dim-name">${d.name}</span>
+        <span class="dim-value">${d.val}%</span>
+      </div>
+      <div class="dim-bar"><div class="dim-fill ${cls}" style="width:${d.val}%"></div></div>
+      <div class="dim-desc">${descText}</div>
+    </div>`;
+  });
+  dimContainer.innerHTML = dimHtml;
+
+  // 详细解读
+  const detailContent = document.getElementById('detailContent');
+  let detailHtml = '';
+  sortedDims.forEach(d => {
+    const interp = DIM_INTERPRETATIONS[d.name];
+    const level = d.val >= 66 ? 'high' : d.val >= 33 ? 'mid' : 'low';
+    const levelText = d.val >= 66 ? '高' : d.val >= 33 ? '中' : '低';
+    detailHtml += `<div class="detail-item">
+      <div class="detail-title">${d.name} · ${levelText}（${d.val}%）</div>
+      <div class="detail-text">${interp[level]}</div>
+    </div>`;
+  });
+  detailContent.innerHTML = detailHtml;
+
+  // 小人展示
+  const charDisplay = document.getElementById('characterDisplay');
+  let charHtml = '';
+  const allChars = [
+    {emoji:'🐺', label:'S', active: res.sPercent >= 55},
+    {emoji:'🦊', label:'偏S', active: res.sPercent >= 45 && res.sPercent < 55},
+    {emoji:'🐱', label:'Switch', active: res.sPercent >= 45 && res.sPercent <= 55},
+    {emoji:'🐰', label:'偏M', active: res.mPercent >= 45 && res.mPercent < 55},
+    {emoji:'🦌', label:'M', active: res.mPercent >= 55},
+  ];
+  const dimChars = [
+    {emoji:'⚡', label:'露出', active: res.pct['露出'] >= 60},
+    {emoji:'👥', label:'多人', active: res.pct['多人'] >= 60},
+    {emoji:'🏔️', label:'场景', active: res.pct['场景'] >= 60},
+    {emoji:'🤚', label:'触觉', active: res.pct['触觉'] >= 60},
+    {emoji:'👁️', label:'视觉', active: res.pct['视觉'] >= 60},
+    {emoji:'🧠', label:'想象', active: res.pct['想象'] >= 60},
+  ];
+  allChars.forEach(c => {
+    if(c.active) charHtml += `<div class="char-item active"><div class="char-emoji">${c.emoji}</div><div class="char-label">${c.label}</div></div>`;
+  });
+  if(!charHtml) charHtml += `<div class="char-item active"><div class="char-emoji">${avatar}</div><div class="char-label">${type}</div></div>`;
+  dimChars.forEach(c => {
+    if(c.active) charHtml += `<div class="char-item active"><div class="char-emoji">${c.emoji}</div><div class="char-label">${c.label}</div></div>`;
+  });
+  charDisplay.innerHTML = charHtml;
+
+  // 标签云
+  const tagsCloud = document.getElementById('tagsCloud');
+  let tagHtml = '';
+  if(res.sPercent >= 60) tagHtml += '<span class="tag tag-hot">支配者</span>';
+  if(res.mPercent >= 60) tagHtml += '<span class="tag tag-hot">臣服者</span>';
+  if(res.sPercent >= 45 && res.sPercent <= 55) tagHtml += '<span class="tag tag-warm">双面Switch</span>';
+
+  sortedDims.forEach(d => {
+    if(d.val >= 70){
+      tagHtml += `<span class="tag tag-hot">${d.name}狂热</span>`;
+    } else if(d.val >= 50){
+      tagHtml += `<span class="tag tag-warm">${d.name}爱好者</span>`;
+    } else if(d.val >= 30){
+      tagHtml += `<span class="tag tag-mild">${d.name}好奇</span>`;
+    }
+  });
+
+  const totalScore = sortedDims.reduce((s,d) => s + d.val, 0);
+  const avgScore = totalScore / sortedDims.length;
+  if(avgScore >= 60) tagHtml += '<span class="tag tag-hot">冒险家</span>';
+  if(avgScore <= 30) tagHtml += '<span class="tag tag-mild">保守派</span>';
+  if(res.pct['露出'] >= 50 && res.pct['场景'] >= 50) tagHtml += '<span class="tag tag-warm">场景猎人</span>';
+  if(res.pct['触觉'] >= 50 && res.pct['想象'] >= 50) tagHtml += '<span class="tag tag-warm">感官大师</span>';
+
+  tagsCloud.innerHTML = tagHtml || '<span class="tag tag-mild">探索者</span>';
+}
+
+// ====== 雷达图 ======
+function drawRadar(pct){
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const radius = 110;
+  const angleStep = (Math.PI * 2) / DIMS.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 获取CSS变量
+  const style = getComputedStyle(document.documentElement);
+  const gridColor = style.getPropertyValue('--radar-grid').trim() || 'rgba(139,92,246,.15)';
+  const outerColor = style.getPropertyValue('--radar-grid-outer').trim() || 'rgba(139,92,246,.4)';
+  const axisColor = style.getPropertyValue('--radar-axis').trim() || 'rgba(139,92,246,.2)';
+  const fillColor = style.getPropertyValue('--radar-fill').trim() || 'rgba(139,92,246,.25)';
+  const strokeColor = style.getPropertyValue('--radar-stroke').trim() || 'rgba(139,92,246,.8)';
+  const labelColor = style.getPropertyValue('--radar-label').trim() || '#aaa3c8';
+
+  // 背景网格
+  for(let level = 1; level <= 5; level++){
+    ctx.beginPath();
+    ctx.strokeStyle = level === 5 ? outerColor : gridColor;
+    ctx.lineWidth = 1;
+    DIMS.forEach((d, i) => {
+      const angle = -Math.PI / 2 + i * angleStep;
+      const r = (radius * level) / 5;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      if(i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // 轴线
+  DIMS.forEach((d, i) => {
+    const angle = -Math.PI / 2 + i * angleStep;
+    ctx.beginPath();
+    ctx.strokeStyle = axisColor;
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+    ctx.stroke();
+  });
+
+  // 数据多边形
+  ctx.beginPath();
+  DIMS.forEach((d, i) => {
+    const angle = -Math.PI / 2 + i * angleStep;
+    const r = (radius * pct[d]) / 100;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if(i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 数据点
+  DIMS.forEach((d, i) => {
+    const angle = -Math.PI / 2 + i * angleStep;
+    const r = (radius * pct[d]) / 100;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = DIM_COLORS[d];
+    ctx.fill();
+  });
+
+  // 标签
+  ctx.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  DIMS.forEach((d, i) => {
+    const angle = -Math.PI / 2 + i * angleStep;
+    const labelR = radius + 22;
+    const x = cx + Math.cos(angle) * labelR;
+    const y = cy + Math.sin(angle) * labelR;
+    ctx.fillStyle = DIM_COLORS[d];
+    ctx.fillText(d, x, y);
+    ctx.fillStyle = labelColor;
+    ctx.font = '11px -apple-system,sans-serif';
+    ctx.fillText(pct[d] + '%', x, y + 14);
+    ctx.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  });
+}
+
+// ====== 分享 ======
+function shareResult(){
+  const text = document.getElementById('resultTitle').textContent;
+  const desc = document.getElementById('resultDesc').textContent;
+  const shareText = `我的性癖倾向测评结果：${text}\n${desc}\n\n来测测你的吧！`;
+
+  if(navigator.share){
+    navigator.share({ title:'性癖倾向测评', text: shareText }).catch(()=>{});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = shareText;
+    document.body.appendChild(ta);
+    ta.select();
+    try{
+      document.execCommand('copy');
+      alert('结果已复制到剪贴板！');
+    }catch(e){
+      alert('请手动截图分享');
+    }
+    document.body.removeChild(ta);
+  }
+}
+
+// ====== 恢复进度 ======
+(function(){
+  const saved = loadProgress();
+  if(saved && saved.answers && saved.answers.some(a => a !== null)){
+    // 不自动恢复，只是提示用户
+    // 可以在这里加一个弹窗
+  }
+})();
+</script>
+</body>
+</html>
